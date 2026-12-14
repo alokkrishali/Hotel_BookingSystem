@@ -1,0 +1,12 @@
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.db
+*.sqlite
+publish/
+TestResults/
+.env
+.DS_Store
+Thumbs.db
