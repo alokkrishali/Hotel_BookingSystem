@@ -2,11 +2,15 @@
 
 namespace HotelBookingSystem.Controllers
 {
+    [ApiController]
+    [Route("api/[controller]")]
     public class AuthController : Controller
     {
-        public IActionResult Index()
+
+        [HttpGet]
+        public IActionResult Get()
         {
-            return View();
+            return Ok("AuthController is working!");
         }
     }
 }
