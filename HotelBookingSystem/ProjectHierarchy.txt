@@ -1,0 +1,37 @@
+HotelBookingApi/
+├── Controllers/
+│   ├── AuthController.cs          # Register, Login (returns JWT)
+│   ├── HotelsController.cs        # List/view hotels (Admin: create/update/delete)
+│   ├── RoomsController.cs         # List rooms & check availability (Admin: manage rooms)
+│   └── BookingsController.cs      # Create booking, view my bookings, cancel (Admin: view all)
+├── Data/
+│   ├── AppDbContext.cs            # EF Core DbContext & entity configurations
+│   └── DbSeeder.cs                # Optional: seed default Admin user & sample roles
+├── DTOs/
+│   ├── Auth/
+│   │   ├── RegisterRequestDto.cs
+│   │   ├── LoginRequestDto.cs
+│   │   └── AuthResponseDto.cs     # Token + expiration + user info
+│   ├── Hotels/
+│   │   └── HotelDto.cs
+│   ├── Rooms/
+│   │   └── RoomDto.cs
+│   └── Bookings/
+│       ├── CreateBookingDto.cs    # RoomId, CheckInDate, CheckOutDate, Guests
+│       └── BookingResponseDto.cs
+├── Models/                        # Database entities
+│   ├── ApplicationUser.cs         # Extends IdentityUser (e.g., FullName)
+│   ├── Hotel.cs                   # Id, Name, City, Address, Description
+│   ├── Room.cs                    # Id, HotelId, RoomNumber, Type, PricePerNight, Capacity, IsAvailable
+│   └── Booking.cs                 # Id, UserId, RoomId, CheckInDate, CheckOutDate, TotalPrice, Status
+├── Services/
+│   ├── Interfaces/
+│   │   ├── ITokenService.cs
+│   │   └── IBookingService.cs
+│   ├── TokenService.cs            # Generates signed JWT tokens with role claims
+│   └── BookingService.cs          # Validates dates, prevents double-booking, computes nights * price
+├── Middleware/
+│   └── ExceptionMiddleware.cs     # Clean JSON error responses instead of raw stack traces
+├── appsettings.json               # Connection string & Jwt settings (keep secrets in user-secrets)
+├── appsettings.Development.json
+└── Program.cs                     # DI registration, EF Core, Identity, JWT Bearer, OpenAPI/Swagger
