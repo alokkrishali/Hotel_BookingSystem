@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using HotelBookingSystem.DTO;
+using HotelBookingSystem.Model;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace HotelBookingSystem.Controllers
 {
@@ -8,11 +9,26 @@ namespace HotelBookingSystem.Controllers
     [Route("api/Auth")]
     public class AuthController : ControllerBase
     {
-        public static List<User> users = new List<User>
+        private static readonly IReadOnlyList<(ApplicationUser User, string Role)> DummyUsers = CreateDummyUsers();
+        private readonly IWebHostEnvironment _environment;
+        private readonly IPasswordHasher<ApplicationUser> _passwordHasher;
+
+        public AuthController(IWebHostEnvironment environment, IPasswordHasher<ApplicationUser> passwordHasher)
         {
-            new User { Id = 1, UserName = "admin", Password = "admin123", Role = "SuperUser" },
-            new User { Id = 2, UserName = "user", Password = "user123", Role = "User" }
-        };
+            _environment = environment;
+            _passwordHasher = passwordHasher;
+        }
+
+        private static IReadOnlyList<(ApplicationUser User, string Role)> CreateDummyUsers()
+        {
+            var hasher = new PasswordHasher<ApplicationUser>();
+            var admin = new ApplicationUser { Id = "1", UserName = "admin", FullName = "Demo Admin" };
+            var user = new ApplicationUser { Id = "2", UserName = "user", FullName = "Demo User" };
+            admin.PasswordHash = hasher.HashPassword(admin, "admin123");
+            user.PasswordHash = hasher.HashPassword(user, "user123");
+            return new[] { (admin, "SuperUser"), (user, "User") };
+        }
+
         [HttpPost("Register")]
         //public async Task<ActionResult<User>> RegisterUser(UserDto userDTO)
         //{
@@ -22,7 +38,7 @@ namespace HotelBookingSystem.Controllers
             //return Ok(user);
         public ActionResult RegisterUser()
         {
-            return Ok("User Registered Successfully");
+            return StatusCode(StatusCodes.Status501NotImplemented, "User registration is not implemented yet.");
         }
         [HttpPost("Login")]
         //public async Task<ActionResult<TokenResponseDTO>> LoginUser(UserDto userDTO)
@@ -32,9 +48,22 @@ namespace HotelBookingSystem.Controllers
         //        return BadRequest("User Not Found - Check UserName/Password");
         //    return Ok(token);
         //}
-        public ActionResult LoginUser()
+        public ActionResult LoginUser(LoginRequestDto request)
         {
-            return Ok("User Logged In Successfully");
+            if (!_environment.IsDevelopment())
+                return NotFound();
+
+            var entry = DummyUsers.FirstOrDefault(x =>
+                string.Equals(x.User.UserName, request.UserName, StringComparison.OrdinalIgnoreCase));
+            if (entry.User is null || entry.User.PasswordHash is null ||
+                _passwordHasher.VerifyHashedPassword(entry.User, entry.User.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+                return Unauthorized("Invalid username or password.");
+
+            return Ok(new
+            {
+                Message = "Dummy credentials matched; no authentication token or session was issued.",
+                User = new { entry.User.Id, entry.User.UserName, entry.User.FullName, entry.Role }
+            });
         }
 
         //[HttpPost("Refresh-Token")]
@@ -54,7 +83,16 @@ namespace HotelBookingSystem.Controllers
         //}
         public ActionResult GetUser()
         {
-            return Ok("User Details");
+            if (!_environment.IsDevelopment())
+                return NotFound();
+
+            return Ok(DummyUsers.Select(entry => new
+            {
+                entry.User.Id,
+                entry.User.UserName,
+                entry.User.FullName,
+                entry.Role
+            }));
         }
 
 

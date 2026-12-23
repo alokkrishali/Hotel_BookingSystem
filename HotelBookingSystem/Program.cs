@@ -1,3 +1,6 @@
+using HotelBookingSystem.Data;
+using HotelBookingSystem.Model;
+using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
 
 namespace HotelBookingSystem;
@@ -11,6 +14,8 @@ public class Program
 
         // Add services to the container.
 
+        builder.Services.AddIdentityCore<ApplicationUser>();
+        builder.Services.AddScoped<IUserStore<ApplicationUser>, UnconfiguredUserStore>();
         builder.Services.AddControllers();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
